@@ -1,20 +1,25 @@
-
-const toggle = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.nav');
-if (toggle && nav) {
-  toggle.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    toggle.textContent = open ? '×' : '☰';
-  });
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    nav.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); toggle.textContent='☰';
-  }));
+const toggle = document.querySelector('header button')
+const links = [...document.querySelectorAll('nav a')]
+const sections = links.map(link => document.querySelector(link.hash))
+function highlight() {
+  const last = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+  const current = last ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top <= 90).pop()
+  links.forEach((a,i) => sections[i] === current ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'))
 }
-const categories = document.querySelectorAll('.category-link');
-categories.forEach(link => link.addEventListener('click', () => {
-  categories.forEach(item => item.classList.remove('selected'));
-  link.classList.add('selected');
-}));
-document.getElementById('year').textContent = new Date().getFullYear();
+toggle.onclick = () => toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded') !== 'true')
+document.addEventListener('click',e => {
+  if(e.target !== toggle) toggle.setAttribute('aria-expanded','false')
+})
+document.addEventListener('keydown',e => {
+  if(e.key === 'Escape') toggle.setAttribute('aria-expanded','false')
+})
+const filters = document.querySelectorAll('[data-group]')
+filters.forEach(button => button.onclick = () => {
+  filters.forEach(b => b.setAttribute('aria-pressed',b === button))
+  const group = button.dataset.group
+  document.querySelectorAll('[data-type]').forEach(card => card.hidden = group !== 'all' && card.dataset.type !== group)
+  highlight()
+})
+addEventListener('scroll',highlight,{passive:true})
+addEventListener('resize',highlight)
+highlight()
