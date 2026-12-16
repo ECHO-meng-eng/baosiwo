@@ -83,3 +83,7 @@ article{font-size:14px}
 .production article:not(:nth-child(4n)):after{top:0}
 @media(max-width:600px){.workshop{grid-template-columns:1fr;gap:14px}}
 @media(min-width:1001px){.cultivation article:not(:nth-child(4n)):after{top:min(8.9vw,116px)}}
+
+@media(max-width:600px) and (max-aspect-ratio:9/10){
+  #about{background-image:linear-gradient(90deg,#152a20f5,#152a2099),url(hero-mobile.webp)}
+}
